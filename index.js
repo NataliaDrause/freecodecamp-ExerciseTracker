@@ -65,7 +65,6 @@ app.post('/api/users/:_id/exercises', async (req, res) => {
     };
     // Check if user exists
     let user = await saveExercise(exData);
-    // If not found, create one
     if (!user) {
       res.status(404).json({ error: 'No user found' });
     }
@@ -85,19 +84,37 @@ app.post('/api/users/:_id/exercises', async (req, res) => {
 
 // Get exercises logs
 app.get('/api/users/:_id/logs', async (req, res) => {
+  const { from, to, limit } = req.query;
+  const _id = req.params._id;
   try {
-    const _id = req.params._id;
     const user = await getExercisesLog(_id);
-    // If not found, create one
     if (!user) {
       res.status(404).json({ error: 'No user found' });
     }
-    console.log(user);
+
+    let log = user.exercises || [];
+
+    // Filter by date range
+    if (from || to) {
+      const fromDate = from ? new Date(from) : new Date(0); // earliest possible
+      const toDate = to ? new Date(to) : new Date(); // now
+
+      log = log.filter((ex) => {
+        const exDate = new Date(ex.date);
+        return exDate >= fromDate && exDate <= toDate;
+      });
+    }
+
+    // Apply limit
+    if (limit) {
+      log = log.slice(0, parseInt(limit));
+    }
+
     return res.json({
       username: user.username,
       count: user.exercises?.length || 0,
       _id: user._id,
-      log: user.exercises,
+      log,
     });
   } catch (err) {
     console.error(err);
