@@ -11,7 +11,7 @@ mongoose.connect(process.env.MONGO_URI, {
 const exerciseSchema = new mongoose.Schema({
   description: { type: String, required: true },
   duration: { type: Number, required: true },
-  date: { type: Date, required: true },
+  date: { type: String, required: true },
 });
 
 // USER
@@ -75,7 +75,7 @@ export const saveExercise = async (exData) => {
     const exercise = {
       description,
       duration,
-      date: date ? new Date(date) : new Date(),
+      date: date ? new Date(date).toDateString() : new Date().toDateString(),
     };
     const data = await User.findOneAndUpdate(
       { _id },
@@ -89,26 +89,14 @@ export const saveExercise = async (exData) => {
   }
 };
 
-// // Exercise
-// const exerciseSchema = new mongoose.Schema({
-//   username: {
-//     type: String,
-//     required: true,
-//   },
-//   description: String,
-//   duration: Number,
-//   date: String,
-// });
+// Log
 
-// let Exercise = mongoose.model('Exercise', exerciseSchema);
-
-// export const createNewExercise = async (exData) => {
-//   try {
-//     let exercise = new Exercise(exData);
-//     const data = await exercise.save();
-//     return data;
-//   } catch (err) {
-//     console.error(err);
-//     throw err;
-//   }
-// };
+export const getExercisesLog = async (_id) => {
+  try {
+    const data = await User.findById(_id);
+    return data;
+  } catch (err) {
+    console.error(err);
+    throw err;
+  }
+};

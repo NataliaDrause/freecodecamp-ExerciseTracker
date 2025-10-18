@@ -6,6 +6,7 @@ import {
   createNewUser,
   findUserByUsername,
   getAllUsers,
+  getExercisesLog,
   saveExercise,
 } from './services.js';
 import { fileURLToPath } from 'url';
@@ -75,6 +76,28 @@ app.post('/api/users/:_id/exercises', async (req, res) => {
       duration: addedExercise.duration,
       date: new Date(addedExercise.date).toDateString(),
       _id: user._id,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Get exercises logs
+app.get('/api/users/:_id/logs', async (req, res) => {
+  try {
+    const _id = req.params._id;
+    const user = await getExercisesLog(_id);
+    // If not found, create one
+    if (!user) {
+      res.status(404).json({ error: 'No user found' });
+    }
+    console.log(user);
+    return res.json({
+      username: user.username,
+      count: user.exercises?.length || 0,
+      _id: user._id,
+      log: user.exercises,
     });
   } catch (err) {
     console.error(err);
